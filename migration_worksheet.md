@@ -1,52 +1,13 @@
-# Migration Worksheet — Network Worker 추가
 
-**날짜:** 2026-05-21  
-**마이그레이션 유형:** Worker 확장 (기존 5 Worker → 6 Worker)
+# 각자의 단일 에이전트를 활용한 업무를 서브 에이전트 여러개로 분리하여 멀티 에이전트를 구축할 수 있도록
+  마이그레이션 지침서를 작성하시오
 
----
-
-## 추가된 에이전트 Role Card
-
-| 속성 | 내용 |
-|------|------|
-| **Role** | Network / Connectivity Specialist |
-| **Goal** | build diff에서 WiFi·5G·BT·TCP/IP·DNS 회귀를 탐지하고 `WorkerVerdict(domain='Network')` 를 산출한다 |
-| **Backstory** | Galaxy 연결성 품질 7년 경력. 무선 프로토콜 핸드오프·소켓 타임아웃·DNS 캐싱 버그 감지 특화. 연결성 결함은 고객 이탈과 직결되므로 보수적 판단을 원칙으로 한다. |
-| **allow_delegation** | False |
-| **Tools** | diff_reader, module_lookup, severity_estimator |
-| **max_iter** | 4 |
-
----
-
-## 변경 파일 요약
-
-| 파일 | 변경 내용 |
-|------|----------|
-| `crew/schemas.py` | `Domain.NETWORK = "Network"` 추가; `worker_verdicts` max_length 5→6 |
-| `crew/tools.py` | `area_classifier` Network 패턴 9종 추가; `severity_estimator` base score Network=3 추가 |
-| `crew/manager.py` | 도메인 목록 "5개→6개" 반영 (goal·backstory·task description·expected_output) |
-| `crew/workers/network_worker.py` | 신규 생성 — Network Specialist Agent + Task |
-| `crew/workers/__init__.py` | `network_worker`, `network_task` export 추가 |
-| `crew/main_crew.py` | Crew agents·tasks 목록에 network_worker·task 등록 (7 Agent·7 Task) |
-
----
-
-## Network 도메인 탐지 패턴
-
-| 회귀 유형 | 탐지 경로 패턴 |
-|----------|--------------|
-| WiFi 핸드오프 | `wifi/`, `\bnetwork/` |
-| 5G 연결 절차 | `\b5g/`, `\btelephony/` |
-| BT 페어링 | `bluetooth/` |
-| 소켓 타임아웃 | `\bsocket`, `\bhttp` |
-| DNS 조회 | `dns/`, `\bconnectivity/` |
-
----
-
-## 실행 방법
-
-```bash
-cd m5_build_triage_crew
-python main.py --diff ./sample_diff.txt --build-id GA-2026-05-21 --no-tracing
-# worker_verdicts에 domain='Network' 항목이 포함되어 있는지 확인
-```
+AS-IS : 디바이스 테스트 소스 리뷰 및 테스트 및 결과 리포팅 (디바이스 테스트 스크립트 개발자)
+        단일 프롬프트로 소스 코드를 테스트한다음,  테스트 플렛폼을 통한 테스트 수행을 시키고, 결과를 대시보드에 리포팅
+TO-BE:
+- 1. Code Review Agent - 소스 코드 리뷰, 정적 분석, 테스트 위험 식별, 이슈 탐지.
+- 2. Test Planning Agent - 코드 변경 영향도를 기반으로 테스트 범위와 디바이스 매트릭스 생성
+- 3. Device Test Agent - Device Test Platform 연동, 테스트 실행, 로그 수집.
+- 4. Compatibility Agent - 실행 중 발생한 라이브러리/SDK/OS/런타임 호환성 이슈 탐지.
+- 5. Report Agent - 코드 문제, 호환성 문제, 연동 실패, 증적 데이터 정리 및 리포트 생성.    
+- 6. HTML Agent - 구조화된 결과를 대시보드용 HTML로 렌더링 및 업데이트   
